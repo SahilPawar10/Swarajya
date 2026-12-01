@@ -1,3 +1,4 @@
+import PlannerReport from "../DailyPlanner/PlannerReport";
 import DailyPlanner from "../DailyPlanner/DailyPlanner";
 import ExpenseTracker from "./ExpenseTracker";
 import React, { useEffect, useMemo, useState } from "react";
@@ -322,17 +323,20 @@ function NewProfilePage() {
     <div id="newprofile">
       <div className="profile-container">
         <div className="pa-account-tabs" role="tablist" aria-label="Personal account sections">
-          {[{ id: "account", label: "Account overview" }, { id: "expenses", label: "Expenses" }, { id: "planner", label: "Daily Planner" }].map((tab, index) => (
+          {[{ id: "account", label: "Account overview" }, { id: "expenses", label: "Expenses" }, { id: "planner", label: "Daily Planner" }, { id: "report", label: "Progress Report" }].map((tab, index) => (
             <button key={tab.id} type="button" role="tab" id={`pa-tab-${tab.id}`} aria-controls={`pa-panel-${tab.id}`} aria-selected={accountTab === tab.id} tabIndex={accountTab === tab.id ? 0 : -1} onClick={() => setAccountTab(tab.id)} onKeyDown={(event) => {
               if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {
                 event.preventDefault();
-                const tabs = ["account", "expenses", "planner"];
-                const next = event.key === "Home" ? tabs[0] : event.key === "End" ? tabs[2] : tabs[(index + (event.key === "ArrowRight" ? 1 : 2)) % 3];
+                const tabs = ["account", "expenses", "planner", "report"];
+                const next = event.key === "Home" ? tabs[0] : event.key === "End" ? tabs[tabs.length - 1] : tabs[(index + (event.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
                 setAccountTab(next);
                 document.getElementById(`pa-tab-${next}`)?.focus();
               }
             }}>{tab.label}</button>
           ))}
+        </div>
+        <div role="tabpanel" id="pa-panel-report" aria-labelledby="pa-tab-report" hidden={accountTab !== "report"}>
+          {accountTab === "report" && <PlannerReport />}
         </div>
         <div role="tabpanel" id="pa-panel-planner" aria-labelledby="pa-tab-planner" hidden={accountTab !== "planner"}>
           {accountTab === "planner" && <DailyPlanner />}
